@@ -31,13 +31,39 @@
   --f-body: var(--f-display);
   --f-mono: var(--f-display);
   color-scheme: dark;
+  --dots: #2e2e2e; /* точки фона */
+  --on-lv: #000;   /* текст на плашке загрузки */
+  --on-hot: #000;  /* текст на красной плашке «узкое место» */
 }
+/* Светлая тема: ?theme=light в адресе или сообщение от страницы, в которую встроен симулятор
+   ({ type: 'theme', theme: 'light' | 'dark' }). По умолчанию — тёмная, для проектора. */
+:root[data-theme="light"] {
+  --bg: #f7f7f4; --surface: #ffffff; --surface-2: #efeee9;
+  --ink: #141414; --ink-2: #4a4a46; --muted: #6b6b66;
+  --grid: #e2e1db; --axis: #9a9a94; --line: #cfcec7;
+  --accent: #141414;
+  --s1: #e4e4e0; --s2: #cfcfcb; --s3: #b9b9b5; --s4: #a3a39f;
+  --s5: #dadad6; --s6: #c4c4c0; --s7: #aeaeaa; --s8: #989894;
+  --agent: #3d3d3d; --assist: #141414;
+  --day: #141414;
+  --k1: #6fb6ff; --k2: #ffb35c; --k3: #8fd18a; --k4: #d9a6ff;
+  --hot: #e3241b; --warm: #141414; --ok: #b0b0ab; --cold: #c9c9c4;
+  --b-story: #d9a400; --b-bug: #e3241b; --b-debt: #8a5cf0;
+  --neutral: #d6d6d1;
+  --dots: #e4e3dd;
+  color-scheme: light;
+}
+:root[data-theme="light"] { --on-hot: #fff; }
+:root[data-theme="light"] .lv-warm, :root[data-theme="light"] .lv-hot { --on-lv: #fff; }
+:root[data-theme="light"] .week i.today { color: #fff; }
+html.embed body { padding: 0; background: transparent; }
+html.embed { background: transparent; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; }
 body {
-  background: var(--bg) radial-gradient(circle, #2e2e2e 3px, transparent 3.5px) 0 0 / 32px 32px; color: var(--ink); font: 14px/1.5 var(--f-body);
+  background: var(--bg) radial-gradient(circle, var(--dots) 3px, transparent 3.5px) 0 0 / 32px 32px; color: var(--ink); font: 14px/1.5 var(--f-body);
   font-variant-numeric: tabular-nums;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
@@ -186,8 +212,8 @@ input[type=text], input[type=number], select { background: var(--bg); border: 1p
 .flow .st.lv-warm .n-box { stroke: var(--warm); stroke-width: 1.5; }
 .flow .st.lv-cold .n-box { stroke: var(--cold); stroke-width: 1.5; stroke-dasharray: 5 3; }
 .flow .ld-pill { fill: var(--lv); }
-.flow .ld-t { font: 700 10px var(--f-mono); fill: #000; }
-.ld { display: inline-block; font: 700 11px/16px var(--f-mono); color: #000; background: var(--lv); border-radius: 2px; padding: 0 6px; }
+.flow .ld-t { font: 700 10px var(--f-mono); fill: var(--on-lv); }
+.ld { display: inline-block; font: 700 11px/16px var(--f-mono); color: var(--on-lv); background: var(--lv); border-radius: 2px; padding: 0 6px; }
 .ld.na { background: var(--grid); color: var(--muted); }
 .load-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-2); }
 .load-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--lv); }
@@ -351,7 +377,7 @@ body:not(.setup) .edit, body:not(.setup) .setup-only, body:not(.setup) .flow .in
 .kpi .kn .kx small { font: 400 12px var(--f-body); color: var(--ink-2); margin-left: 4px; }
 .kpi .kn .kf { margin-left: 10px; font-size: 13px; color: var(--ink-2); }
 .kpi .kn .kf b { font: 400 20px/1 var(--f-display); color: var(--ink); }
-.flow .bn-t { fill: #000; font: 700 9px var(--f-body); letter-spacing: 1px; text-transform: uppercase; }
+.flow .bn-t { fill: var(--on-hot); font: 700 9px var(--f-body); letter-spacing: 1px; text-transform: uppercase; }
 /* Статус участника значками */
 .person .ps { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .person .ps .tg { flex: none; min-width: 28px; padding: 0 4px; border-radius: 2px; color: #000; font: 700 10px/15px var(--f-mono); font-style: normal; text-align: center; }
@@ -367,6 +393,27 @@ details.json textarea { display: block; width: 100%; min-height: 280px; margin: 
 footer { color: var(--muted); font-size: 12.5px; }
 footer a { color: var(--accent); }
 </style>
+<script>
+// Тема: ?theme=light|dark в адресе; страница-хозяин может переключать её сообщением { type: 'theme', theme }.
+(() => {
+  const set = (t) => { if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; };
+  const q = new URLSearchParams(location.search);
+  set(q.get('theme'));
+  addEventListener('message', (e) => { if (e.data && e.data.type === 'theme') set(e.data.theme); });
+  // Встраивание (?embed): без внешних отступов и фона, а высота документа уходит хозяину сообщением
+  // { type: 'size', height }, чтобы фрейм растянулся по содержимому и не прокручивался сам.
+  if (q.has('embed')) document.documentElement.classList.add('embed');
+  if (window.parent !== window) {
+    let last = 0;
+    const send = () => {
+      const h = Math.ceil(document.documentElement.getBoundingClientRect().height);
+      if (h !== last) { last = h; parent.postMessage({ type: 'size', height: h }, '*'); }
+    };
+    addEventListener('DOMContentLoaded', () => new ResizeObserver(send).observe(document.documentElement));
+    addEventListener('load', send);
+  }
+})();
+</script>
 </head>
 <body>
 <div class="page">
